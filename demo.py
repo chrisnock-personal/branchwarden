@@ -166,6 +166,12 @@ def _workflows(b: _Builder) -> int:
                 run(repo, wid, "pull_request" if pr else "push",
                     day.replace(hour=rand.randint(8, 17), minute=rand.randint(0, 59)), "failure" if bad else "success",
                     rand.choice(["feat/export", "fix/retry", "feat/sso", "chore/deps"]) if pr else "main")
+        # Main is green in every demo repo, so the only workflows needing attention are the two set up
+        # below. Without this, a random failed push could be the latest on main on some days and the
+        # demo (and the tests that load it) would change with the date.
+        db.execute(b.conn, """UPDATE workflow_runs SET conclusion = 'success' WHERE id = (
+                                  SELECT id FROM workflow_runs WHERE workflow_id = %s AND head_branch = 'main'
+                                  ORDER BY created_at DESC LIMIT 1)""", (wid,))
     wid = workflow("auth-service", "Nightly build", "nightly.yml", ["schedule", "workflow_dispatch"], ["0 2 * * *"])
     for d in range(32, -1, -1):
         if d == 6:
