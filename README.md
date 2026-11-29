@@ -478,8 +478,16 @@ records are removed once an hour.
 tab. See [SECURITY.md](SECURITY.md).
 
 **Not covered by Branchwarden:** the Postgres volume itself isn't encrypted.
-Run it on an encrypted disk if PR titles and branch names are sensitive.
-Backups are encrypted (see [Backups](#backups)).
+It holds PR titles, branch names, logins and review history, so run the
+always-on install on an encrypted disk if those are sensitive. Backups are
+encrypted (see [Backups](#backups)).
+
+For the headless Fedora Server install, [docs/ENCRYPTED-INSTALL.md](docs/ENCRYPTED-INSTALL.md)
+walks through encrypting the disk with LUKS in the installer, unlocking at boot
+with `systemd-cryptenroll --tpm2-device=auto` while keeping a passphrase slot,
+checking that the Podman volumes are on the encrypted filesystem, keeping the
+age private key off the server, and recovering from a failed unlock or a new
+disk. It is an example configuration, not a step the app performs.
 
 ## Backups
 
@@ -586,7 +594,9 @@ quadlets, so change `PublishPort` in the `.container` file instead.
 
 Volumes shared by two containers are mounted with `:z`, not `:Z`. On a host
 with SELinux enforcing, `:Z` makes a volume private to one container, and the
-other loses access to it.
+other loses access to it. On a headless always-on host, put these volumes on
+an encrypted disk: [docs/ENCRYPTED-INSTALL.md](docs/ENCRYPTED-INSTALL.md) has
+the LUKS/TPM setup, volume check and recovery steps.
 
 ## Configuration (.env)
 
