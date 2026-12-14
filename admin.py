@@ -12,6 +12,7 @@ reaches it first can't simply claim the admin account.
 from __future__ import annotations
 
 import logging
+import hashlib
 import secrets
 import time
 from collections import defaultdict, deque
@@ -41,9 +42,26 @@ OPEN_ENDPOINTS = {"admin.login", "admin.setup", "admin.welcome", "admin.github_l
 ALWAYS_OPEN = {"static", "healthz", "github_webhook", "prometheus"}   # the last checks its own token
 
 _setup_code: list[str] = []
+# Failed sign-in throttle (GH #49). The key is the address plus a SHA-256 of
+# the email, never the raw form value: an anonymous POST can send a
+# multi-megabyte email, and a raw-string key kept every byte of it in memory
+# until restart. Pruned empty keys are deleted (as api.failures_exceeded does),
+# and a hard cap bounds the map even against a flood of distinct pairs.
 _failures: dict[str, deque] = defaultdict(deque)
 FAILURE_LIMIT = 5
 FAILURE_WINDOW = 15 * 60
+MAX_TRACKED_FAILURES = 5000
+
+
+def _failure_key(addr: Optional[str], email: str) -> str:
+    digest = hashlib.sha256(email.lower().encode("utf-8", "replace")).hexdigest()
+    return f"{addr}|{digest}"
+
+
+def _prune_stale_failures(now: float) -> None:
+    """Drop entries whose newest failure is outside the window, and empty ones."""
+    for key in [k for k, q in _failures.items() if not q or now - q[-1] > FAILURE_WINDOW]:
+        del _failures[key]
 
 
 # ─── Guard: every request ───────────────────────────────────────────────────
@@ -110,9 +128,14 @@ def _actor() -> str:
 
 def _throttled(key: str) -> bool:
     now = time.monotonic()
+    if len(_failures) > MAX_TRACKED_FAILURES:
+        _prune_stale_failures(now)
     q = _failures[key]
     while q and now - q[0] > FAILURE_WINDOW:
         q.popleft()
+    if not q:
+        # Never keep an empty deque: reading the map must not grow it (GH #49).
+        _failures.pop(key, None)
     return len(q) >= FAILURE_LIMIT
 
 
@@ -124,7 +147,7 @@ def login():
     email = request.form.get("email", "").strip()
     nxt = _safe_next(request.values.get("next"))
     if request.method == "POST":
-        key = f"{request.remote_addr}|{email.lower()}"
+        key = _failure_key(request.remote_addr, email)
         if _throttled(key):
             error = "Too many attempts. Wait 15 minutes, or ask an admin for a setup link."
         else:

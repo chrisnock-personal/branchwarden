@@ -4,6 +4,20 @@ All notable changes to Branchwarden. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Security
+
+- **The sign-in throttle no longer keeps every failed email in memory**
+  (#49). The throttle's key held the raw form email, pruned keys were never
+  deleted, and the 25 MB body limit meant for GitHub webhooks also applied to
+  `/login`, so anonymous POSTs with multi-megabyte emails could grow the
+  single dashboard worker until it was killed. Keys now hold the address and a
+  SHA-256 of the email, empty and stale entries are dropped, the map has a
+  hard cap, and every route except the webhook refuses bodies over 1 MB
+  before parsing them. No sign-in behaviour changes: the attempt count, window
+  and lockout message are as before.
+
 ## [0.8.2] - 2026-11-24
 
 The two issues left open by the bug hunt.

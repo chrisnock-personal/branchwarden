@@ -74,6 +74,17 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 
        "form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 
 
+@app.before_request
+def _cap_non_webhook_bodies():
+    # GH #49: MAX_CONTENT_LENGTH (25 MB) exists for GitHub webhook payloads.
+    # Every other route takes small forms or JSON, so refuse an oversized
+    # declared body before it is parsed. Chunked bodies without a
+    # Content-Length still fall back to MAX_CONTENT_LENGTH.
+    if request.endpoint not in ("github_webhook", "static") \
+            and (request.content_length or 0) > 1024 * 1024:
+        return "Request body too large", 413
+
+
 @app.after_request
 def _security_headers(resp):
     resp.headers.setdefault("Content-Security-Policy", CSP)
