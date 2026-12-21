@@ -4,6 +4,6 @@ psycopg2-binary==2.9.13
 requests==2.34.2
 cryptography==51.0.1
 PyJWT==2.15.1
-PyYAML==6.0.4
+PyYAML==6.0.5
 python-dotenv==1.2.4
 tzdata==2026.6

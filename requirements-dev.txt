@@ -3,4 +3,4 @@ pytest==9.2.0
 pip-audit==2.10.1
 playwright==1.66.0
 openapi-spec-validator==0.9.0
-prometheus-client==0.26.0
+prometheus-client==0.27.0
