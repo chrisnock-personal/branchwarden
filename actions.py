@@ -291,6 +291,8 @@ def scan_settings(conn, form: Mapping, actor: str) -> Result:
     for key in ("PUBLIC_URL", "GITHUB_API_URL"):
         if changes[key] and urlsplit(changes[key]).scheme != "https":
             return refused(f"{settings.label(key)} must start with https://")
+    for key in settings.secrets_to_clear(values, changes):
+        changes[key] = None  # sent to the old address; must be entered again
     lines = settings.save(conn, changes, actor)
     if any(k in " ".join(lines) for k in ("Only repos", "Skip repos", "archived", "forks")):
         db.request_scan(conn, "*", "scan settings changed")

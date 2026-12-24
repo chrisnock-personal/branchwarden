@@ -116,6 +116,27 @@ def label(key: str) -> str:
     return key
 
 
+# Stored secrets are only sent to the address they were entered for. When that
+# address changes, these are cleared so that they are entered again.
+DESTINATION_SECRETS = {
+    "GITHUB_API_URL": ("GITHUB_TOKEN", "GITHUB_APP_PRIVATE_KEY", "GITHUB_OAUTH_CLIENT_SECRET"),
+}
+
+
+def secrets_to_clear(values: dict, changes: dict) -> list[str]:
+    """Stored secrets to clear because their address changes in these changes.
+    A secret given in the same changes is not cleared."""
+    cleared = []
+    for destination, secrets in DESTINATION_SECRETS.items():
+        if destination not in changes:
+            continue
+        old = (get(values, destination) or DEFAULTS[destination][1]).rstrip("/")
+        if (changes[destination] or "").rstrip("/") == old:
+            continue
+        cleared += [key for key in secrets if values.get(key) and not changes.get(key)]
+    return cleared
+
+
 def get(values: dict, key: str) -> str:
     """A setting's value, or its default when nothing is stored."""
     if key in values:
