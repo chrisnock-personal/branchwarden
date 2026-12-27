@@ -172,6 +172,15 @@ def test_scan_threads_setting(db_url):
         assert settings.load(conn)["SCAN_THREADS"] == "2"
 
 
+def test_scan_urls_need_a_host_not_just_https(db_url):
+    # GH #59: "https://" alone saved as "https:" and broke every link and scan.
+    with db.get_conn() as conn:
+        assert not actions.scan_settings(conn, {"PUBLIC_URL": "https://"}, "test").ok
+        assert not actions.scan_settings(conn, {"GITHUB_API_URL": "https:///"}, "test").ok
+        assert actions.scan_settings(conn, {"PUBLIC_URL": "https://bw.example.com/"}, "test").ok
+        assert settings.load(conn)["PUBLIC_URL"] == "https://bw.example.com"
+
+
 def test_scan_log_records_timing_and_points(db_url, monkeypatch):
     gh = FakeGitHub()
     monkeypatch.setattr(worker, "Connections", lambda values: Conns(gh))

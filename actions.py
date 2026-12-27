@@ -289,8 +289,11 @@ def scan_settings(conn, form: Mapping, actor: str) -> Result:
         return refused(f"Repos scanned at once must be a number of repos, 1 to {scanner.MAX_SCAN_THREADS}.")
     changes["SCAN_THREADS"] = threads
     for key in ("PUBLIC_URL", "GITHUB_API_URL"):
-        if changes[key] and urlsplit(changes[key]).scheme != "https":
-            return refused(f"{settings.label(key)} must start with https://")
+        if changes[key]:
+            parts = urlsplit(changes[key])
+            # GH #59: https:// alone is not an address; it needs a host too.
+            if parts.scheme != "https" or not parts.hostname:
+                return refused(f"{settings.label(key)} must start with https:// and name a host, such as https://github.example.com")
     for key in settings.secrets_to_clear(values, changes):
         changes[key] = None  # sent to the old address; must be entered again
     lines = settings.save(conn, changes, actor)
