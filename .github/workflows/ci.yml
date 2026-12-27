@@ -60,8 +60,8 @@ jobs:
           docker compose exec -T worker python demo.py
       - name: The MCP service, with a real token
         run: |
-          docker compose --profile mcp up -d mcp
-          for _ in $(seq 1 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q mcp)")" = healthy ] && break; sleep 2; done
+          docker compose -f docker-compose.yml -f docker-compose.mcp.yml up -d mcp
+          for _ in $(seq 1 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose -f docker-compose.yml -f docker-compose.mcp.yml ps -q mcp)")" = healthy ] && break; sleep 2; done
           token=$(docker compose exec -T worker python -c "import apitokens, db
           with db.get_conn() as c: print(apitokens.create(c, 'ci', 'read', 'ci', role='viewer')[1])")
           call() { curl -sk -X POST https://localhost:8765/mcp -H "Content-Type: application/json" \
@@ -74,7 +74,7 @@ jobs:
           b=$(echo | openssl s_client -connect localhost:8765 2>/dev/null | openssl x509 -noout -fingerprint -sha256)
           [ -n "$a" ] && [ "$a" = "$b" ] || { echo "the MCP service should serve the dashboard's certificate"; exit 1; }
           echo "MCP service: healthy, 401 without a token, answers with one, same certificate"
-          docker compose --profile mcp stop mcp
+          docker compose -f docker-compose.yml -f docker-compose.mcp.yml stop mcp
       - name: Back up, destroy, restore
         env:
           ENGINE: docker

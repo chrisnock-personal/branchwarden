@@ -66,31 +66,7 @@ services:
       retries: 3
       start_period: 30s
 
-  # Optional: the MCP server over HTTPS, for AI agents on other machines. Started only with
-  # `podman-compose --profile mcp up -d`. Each agent sends its own API token; this keeps none.
-  mcp:
-    image: ghcr.io/chrisnock-personal/branchwarden:${BRANCHWARDEN_VERSION:-latest}
-    profiles: ["mcp"]
-    restart: unless-stopped
-    entrypoint: ["python", "-u", "mcp_service.py"]
-    depends_on:
-      dashboard:
-        condition: service_healthy
-    # Not the whole .env: only what it needs to find the dashboard (no database password, no secret key).
-    environment:
-      BRANCHWARDEN_TLS: ${BRANCHWARDEN_TLS:-on}
-      DASHBOARD_PORT: ${DASHBOARD_PORT:-}
-      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-}
-    volumes:
-      - certs:/certs:ro,z          # the dashboard's certificate: pinned, and served
-    ports:
-      - "${MCP_EXPOSE:-8765}:8765"
-    healthcheck:
-      test: ["CMD", "python", "healthcheck.py", "mcp"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 30s
+  # The optional MCP service is in docker-compose.mcp.yml. It is not started by a plain `up -d`.
 
 volumes:
   pgdata:
