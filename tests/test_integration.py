@@ -308,9 +308,9 @@ def test_worker_stale_banner_reaches_every_page(db_url, monkeypatch):
     monkeypatch.setattr(dashboard, "_worker_overdue", lambda: overdue)
     for path in ("/", "/pulls", "/branches", "/me"):
         body = c.get(path, base_url="https://localhost").get_data(as_text=True)
-        assert "Scans have stopped." in body and "every 10 minutes" in body, path
+        assert "Scheduled scan is overdue." in body and "every 10 minutes" in body, path
     monkeypatch.setattr(dashboard, "_worker_overdue", lambda: None)
-    assert "Scans have stopped." not in c.get("/", base_url="https://localhost").get_data(as_text=True)
+    assert "Scheduled scan is overdue." not in c.get("/", base_url="https://localhost").get_data(as_text=True)
 
 
 def test_every_page_renders_with_demo_data(db_url):
