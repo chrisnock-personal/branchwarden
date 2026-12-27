@@ -344,3 +344,14 @@ def test_every_page_renders_with_demo_data(db_url):
                       data={"csrf": csrf, "GITHUB_TOKEN": "github_pat_x", "GITHUB_TOKEN_ENABLED": "1"})
         assert resp.status_code == 302 and not settings.load(conn).get("GITHUB_TOKEN")   # refused while demo is loaded
         assert c.post("/scan", base_url="https://localhost", data={}).status_code == 400  # no CSRF token
+
+
+def test_a_refused_slack_id_keeps_the_saved_one(db_url):
+    # GH #58: a typed Slack ID that is refused must not erase the saved one.
+    with db.get_conn() as conn:
+        assert actions.people_save(conn, {"login": ["ann"], "name": ["Ann"], "teams_id": [""],
+                                          "slack_id": ["U01ABCDEF2"]}, "test").ok
+        r = actions.people_save(conn, {"login": ["ann"], "name": ["Ann"], "teams_id": [""],
+                                       "slack_id": ["U01ABC"]}, "test")
+        assert "kept" in r.message
+        assert db.one(conn, "SELECT slack_id FROM people WHERE login = 'ann'")["slack_id"] == "U01ABCDEF2"

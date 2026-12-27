@@ -584,15 +584,18 @@ def people_save(conn, form: Mapping, actor: str) -> Result:
         r = person_save(conn, login, names[i] if i < len(names) else "", teams_ids[i] if i < len(teams_ids) else "",
                         slack_ids[i] if i < len(slack_ids) else "")
         if not r.ok and "Slack" in r.message:
-            bad.append(login.strip().lower())
-            r = person_save(conn, login, names[i], teams_ids[i], "")
+            # GH #58: keep the Slack ID already saved; only the typed one is refused.
+            key = (login or "").strip().lower()
+            saved = db.one(conn, "SELECT slack_id FROM people WHERE login = %s", (key,))
+            bad.append(key)
+            r = person_save(conn, login, names[i], teams_ids[i], saved["slack_id"] if saved else "")
         changed += 1 if r.data.get("changed") else 0
     if changed:
         settings.history_add(conn, actor, f"People: updated {changed}")
     msg = f"Saved {changed} {'person' if changed == 1 else 'people'}." if changed else "Nothing changed."
     if bad:
-        msg += (f" Slack member IDs look like U01ABCDEF2 (Profile › ⋮ › Copy member ID); left blank for "
-                f"{', '.join(bad)}.")
+        msg += (f" Slack member IDs look like U01ABCDEF2 (Profile › ⋮ › Copy member ID); the typed ID was "
+                f"refused and the saved one kept for {', '.join(bad)}.")
     return done(msg, "ok" if changed and not bad else ("bad" if bad else "info"), changed=changed, bad=bad)
 
 
