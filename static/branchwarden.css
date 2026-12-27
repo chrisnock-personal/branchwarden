@@ -470,3 +470,40 @@ details.wf[open] > .wf-row { background: var(--surface2); }
 td .badge + div, td > div > .badge { margin-top: 4px; }
 .connect-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 14px; }
 .connect-steps li > span { display: block; font-size: 14px; margin-bottom: 6px; color: var(--text2); }
+
+/* ─── Screen review (#54): header row, phone overview, stale banner, PR rows ─ */
+/* Desktop (900–1200 px): brand with search and account on the first row; the nav gets the second row. */
+@media (min-width: 900px) and (max-width: 1200px) {
+  header.top { flex-wrap: wrap; row-gap: 10px; }
+  header.top nav.sections { order: 2; flex: 1 1 100%; }
+  header.top .tools { order: 1; flex: 1 1 0; min-width: 0; justify-content: flex-end; }
+  header.top .tools .search { max-width: 340px; flex: 0 1 340px; }
+  header.top .tools .search input { width: auto; flex: 1; }
+  header.top .tools .search:focus-within { flex-basis: 340px; }
+}
+.stale-banner { display: inline-flex; width: auto; max-width: min(640px, calc(100% - 32px)); margin: 12px auto 0; font-size: 13px; }
+.stale-banner strong { display: block; }
+@media (max-width: 560px) {
+  /* Overview: counts in a 2 by 2 grid; Needs attention above the repository cards. */
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi .value { font-size: 30px; }
+  main > section[aria-labelledby="repos-h"] { order: 2; }
+  main > .health.wide-left { order: 1; }
+  /* Pull request tables: title, state and waiting in the row; reviewers on a second line. */
+  table.pr-table { min-width: 0 !important; }
+  table.pr-table thead { display: none; }
+  table.pr-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; padding: 12px 16px; border-top: 1px solid var(--border); }
+  table.pr-table td { border: 0; padding: 0; min-width: 0; }
+  table.pr-table td:nth-child(1) { grid-column: 1 / -1; }
+  /* PR page: author and checks hidden on phones; state and waiting in the row, reviewers below. */
+  table.pr-full td:nth-child(2), table.pr-full td:nth-child(4) { display: none; }
+  table.pr-full td:nth-child(3) { grid-column: 1; grid-row: 2; }
+  table.pr-full td:nth-child(5) { grid-column: 1; grid-row: 3; }
+  table.pr-full td:nth-child(6) { grid-column: 2; grid-row: 2; text-align: right; }
+  table.pr-full td:nth-child(7) { grid-column: 2; grid-row: 3; justify-self: end; }
+  /* Overview "Needs attention": state and waiting in the row, reviewers below. */
+  table.pr-attention td:nth-child(2) { grid-column: 1; grid-row: 2; }
+  table.pr-attention td:nth-child(3) { grid-column: 1; grid-row: 3; }
+  table.pr-attention td:nth-child(4) { grid-column: 2; grid-row: 2; text-align: right; }
+  table.pr-attention td:nth-child(5) { grid-column: 2; grid-row: 3; justify-self: end; }
+}

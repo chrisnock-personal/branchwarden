@@ -75,15 +75,16 @@
   </div>
 </header>
 {% if demo_loaded %}
-<div class="flash info worker-banner" role="status">
+<div class="flash info worker-banner" role="status" id="demo-banner">
   <span><strong>Demo data.</strong> Everything here is made up: the demo-org organisation, its people, pull requests and history. GitHub isn't scanned and no messages are sent. Remove it with <span class="mono">python demo.py --remove</span> before connecting GitHub.</span>
+  <button type="button" class="link-btn" data-dismiss="demo-banner">Hide for this session</button>
 </div>
 {% endif %}
 {% if worker_overdue %}
-<div class="flash warn worker-banner" role="alert">
-  <span><strong>Scans have stopped.</strong>
-  {% if worker_overdue.since %}No full scan has finished since {{ worker_overdue.since|ago }} ago{% else %}No full scan has finished yet{% endif %}, and one is due every {{ worker_overdue.interval }} minute{{ 's' if worker_overdue.interval != 1 }}.
-  Pull requests, reminders and messages are on hold until the worker runs again: check the worker container and its log.</span>
+<div class="flash warn worker-banner stale-banner" role="alert">
+  <span><strong>Scheduled scan is overdue.</strong>
+  {% if worker_overdue.since %}The last full scan finished {{ worker_overdue.since|ago }} ago{% else %}No full scan has finished yet{% endif %}; scans run every {{ worker_overdue.interval }} minute{{ 's' if worker_overdue.interval != 1 }}.
+  Reminders and messages wait until the worker runs again. Check the worker container's log.</span>
 </div>
 {% endif %}
 {% block body %}{% endblock %}
@@ -105,6 +106,17 @@
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") document.querySelectorAll("details.who-menu[open]").forEach(function (d) { d.open = false; });
   });
+  // The demo banner stays hidden for the rest of this tab's session once closed.
+  (function () {
+    var b = document.getElementById("demo-banner");
+    if (!b) return;
+    try { if (sessionStorage.getItem("bw-demo-hidden")) b.remove(); } catch (e) {}
+    var btn = b.querySelector("[data-dismiss]");
+    if (btn) btn.addEventListener("click", function () {
+      try { sessionStorage.setItem("bw-demo-hidden", "1"); } catch (e) {}
+      b.remove();
+    });
+  })();
   document.querySelectorAll("select[data-autosubmit]").forEach(function (s) {
     s.addEventListener("change", function () { s.form.submit(); });
   });
