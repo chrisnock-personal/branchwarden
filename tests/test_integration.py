@@ -355,6 +355,32 @@ def test_every_page_renders_with_demo_data(db_url):
         assert c.post("/scan", base_url="https://localhost", data={}).status_code == 400  # no CSRF token
 
 
+def test_switching_a_channel_off_still_saves_its_other_fields(db_url):
+    # GH #60: PATCH with enabled plus name and repos used to stop after the switch.
+    with db.get_conn() as conn:
+        db.execute(conn, "INSERT INTO channels (name, kind, enabled, repos, teams, slack_channel) "
+                         "VALUES ('old', 'teams', TRUE, '', '', '')")
+        cid = db.one(conn, "SELECT id FROM channels WHERE name = 'old'")["id"]
+        actions.channel_update(conn, cid, {"enabled": "false", "name": "renamed", "repos": "o/r"}, "test")
+        row = db.one(conn, "SELECT name, repos, enabled FROM channels WHERE id = %s", (cid,))
+        assert row["enabled"] is False
+        assert row["name"] == "renamed"
+        assert row["repos"] == "o/r"
+
+
+def test_switch_form_fields_only_switch_the_channel(db_url):
+    # GH #66 review: the Settings switch posts csrf and toggle; that must read as a plain switch.
+    with db.get_conn() as conn:
+        db.execute(conn, "INSERT INTO channels (name, kind, enabled, repos, teams, slack_channel) "
+                         "VALUES ('sw', 'teams', TRUE, '', '', '')")
+        cid = db.one(conn, "SELECT id FROM channels WHERE name = 'sw'")["id"]
+        r = actions.channel_update(conn, cid, {"csrf": "tok", "toggle": "1"}, "test")
+        assert r.ok and "switched off" in r.message
+        assert db.one(conn, "SELECT enabled FROM channels WHERE id = %s", (cid,))["enabled"] is False
+        r = actions.channel_update(conn, cid, {"csrf": "tok", "toggle": "1"}, "test")
+        assert "switched on" in r.message
+        assert db.one(conn, "SELECT enabled FROM channels WHERE id = %s", (cid,))["enabled"] is True
+
 def test_a_refused_slack_id_keeps_the_saved_one(db_url):
     # GH #58: a typed Slack ID that is refused must not erase the saved one.
     with db.get_conn() as conn:
