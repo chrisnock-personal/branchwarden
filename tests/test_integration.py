@@ -344,3 +344,16 @@ def test_every_page_renders_with_demo_data(db_url):
                       data={"csrf": csrf, "GITHUB_TOKEN": "github_pat_x", "GITHUB_TOKEN_ENABLED": "1"})
         assert resp.status_code == 302 and not settings.load(conn).get("GITHUB_TOKEN")   # refused while demo is loaded
         assert c.post("/scan", base_url="https://localhost", data={}).status_code == 400  # no CSRF token
+
+
+def test_switching_a_channel_off_still_saves_its_other_fields(db_url):
+    # GH #60: PATCH with enabled plus name and repos used to stop after the switch.
+    with db.get_conn() as conn:
+        db.execute(conn, "INSERT INTO channels (name, kind, enabled, repos, teams, slack_channel) "
+                         "VALUES ('old', 'teams', TRUE, '', '', '')")
+        cid = db.one(conn, "SELECT id FROM channels WHERE name = 'old'")["id"]
+        actions.channel_update(conn, cid, {"enabled": "false", "name": "renamed", "repos": "o/r"}, "test")
+        row = db.one(conn, "SELECT name, repos, enabled FROM channels WHERE id = %s", (cid,))
+        assert row["enabled"] is False
+        assert row["name"] == "renamed"
+        assert row["repos"] == "o/r"

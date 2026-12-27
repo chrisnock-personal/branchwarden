@@ -412,7 +412,9 @@ def channel_update(conn, cid: int, form: Mapping, actor: str) -> Result:
     if _flag(form, "toggle") or ("enabled" in form and _flag(form, "enabled") != c["enabled"]):
         db.execute(conn, "UPDATE channels SET enabled = NOT enabled WHERE id = %s", (cid,))
         settings.history_add(conn, actor, f"{c['name']}: switched {'off' if c['enabled'] else 'on'}")
-        return done(f"{c['name']} switched {'off' if c['enabled'] else 'on'}.")
+        # GH #60: a PATCH that also sends name, repos or other fields must still save them.
+        if not (set(form) - {"enabled", "toggle"}):
+            return done(f"{c['name']} switched {'off' if c['enabled'] else 'on'}.")
     url = str(form.get("url", "") or "").strip()
     token = str(form.get("bot_token", "") or "").strip()
     slack_channel = str(form.get("slack_channel", c["slack_channel"]) or "").strip().upper()
