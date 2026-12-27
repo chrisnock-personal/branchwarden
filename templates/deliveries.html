@@ -21,7 +21,7 @@
     <div class="card panel">
       <div class="panel-head"><h2>Webhook events</h2><span class="hint">last 30</span></div>
       {% if hooks %}
-      <div class="scroll"><table style="min-width: 560px">
+      <div class="scroll"><table class="deliveries-t" style="min-width: 560px">
         <thead><tr><th>Received</th><th>Event</th><th>Repository</th><th>Result</th></tr></thead>
         <tbody>{% for h in hooks %}<tr>
           <td class="nowrap sub">{{ h.received_at.strftime('%d %b %H:%M:%S') }}</td>
