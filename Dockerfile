@@ -10,6 +10,8 @@ RUN pip install --no-cache-dir -r requirements.txt -r requirements-mcp.txt
 # The CLI, for the mcp service (branchwarden mcp --http); its dependencies are pinned above.
 COPY cli/ /tmp/cli/
 RUN pip install --no-cache-dir --no-deps /tmp/cli && rm -rf /tmp/cli
+# Nothing installs packages at run time, so pip (and the setuptools copy it vendors) is not needed.
+RUN python -m pip uninstall -y pip
 
 COPY *.py entrypoint.sh ./
 COPY templates/ templates/
