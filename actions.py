@@ -51,6 +51,10 @@ def refused(message: str, status: int = 400, **data) -> Result:
     return Result(False, message, "bad", status, data)
 
 
+# Fields a Settings on/off switch posts alongside its value (the CSRF token rides along too).
+SWITCH_FIELDS = frozenset({"enabled", "toggle", "csrf"})
+
+
 def _flag(form: Mapping, key: str) -> bool:
     v = form.get(key)
     return bool(v) and str(v).lower() not in ("0", "false", "off", "no")
@@ -413,7 +417,7 @@ def channel_update(conn, cid: int, form: Mapping, actor: str) -> Result:
         db.execute(conn, "UPDATE channels SET enabled = NOT enabled WHERE id = %s", (cid,))
         settings.history_add(conn, actor, f"{c['name']}: switched {'off' if c['enabled'] else 'on'}")
         # GH #60: a PATCH that also sends name, repos or other fields must still save them.
-        if not (set(form) - {"enabled", "toggle"}):
+        if not (set(form) - SWITCH_FIELDS):
             return done(f"{c['name']} switched {'off' if c['enabled'] else 'on'}.")
     url = str(form.get("url", "") or "").strip()
     token = str(form.get("bot_token", "") or "").strip()
@@ -496,7 +500,7 @@ def rule_update(conn, key: str, form: Mapping, actor: str) -> Result:
     if _flag(form, "toggle") or ("enabled" in form and _flag(form, "enabled") != current["enabled"]):
         db.execute(conn, "UPDATE rules SET enabled = NOT enabled, updated_at = NOW() WHERE key = %s", (key,))
         settings.history_add(conn, actor, f"Rule {rule.name}: switched {'off' if current['enabled'] else 'on'}")
-        if "enabled" not in form or len(form) == 1:
+        if not (set(form) - SWITCH_FIELDS):
             return done(f"{rule.name} switched {'off' if current['enabled'] else 'on'}.")
     if _flag(form, "send_now") and key in ("mvp", "digest"):
         values = settings.load(conn)

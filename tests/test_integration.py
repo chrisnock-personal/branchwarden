@@ -357,3 +357,17 @@ def test_switching_a_channel_off_still_saves_its_other_fields(db_url):
         assert row["enabled"] is False
         assert row["name"] == "renamed"
         assert row["repos"] == "o/r"
+
+
+def test_switch_form_fields_only_switch_the_channel(db_url):
+    # GH #66 review: the Settings switch posts csrf and toggle; that must read as a plain switch.
+    with db.get_conn() as conn:
+        db.execute(conn, "INSERT INTO channels (name, kind, enabled, repos, teams, slack_channel) "
+                         "VALUES ('sw', 'teams', TRUE, '', '', '')")
+        cid = db.one(conn, "SELECT id FROM channels WHERE name = 'sw'")["id"]
+        r = actions.channel_update(conn, cid, {"csrf": "tok", "toggle": "1"}, "test")
+        assert r.ok and "switched off" in r.message
+        assert db.one(conn, "SELECT enabled FROM channels WHERE id = %s", (cid,))["enabled"] is False
+        r = actions.channel_update(conn, cid, {"csrf": "tok", "toggle": "1"}, "test")
+        assert "switched on" in r.message
+        assert db.one(conn, "SELECT enabled FROM channels WHERE id = %s", (cid,))["enabled"] is True
