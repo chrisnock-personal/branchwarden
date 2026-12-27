@@ -225,6 +225,12 @@ def test_phone_pull_requests_rows_fit_without_scrolling(browser_page):
     }""")
     assert m["rows"] > 0, m
     assert m["overflow"] <= 0, m
+    # #64 review: author and check status stay visible on phones.
+    row = page.locator("table.pr-full tbody tr").first
+    for col in (2, 4):
+        cell = row.locator(f"td:nth-child({col})")
+        assert cell.is_visible(), col
+        assert cell.bounding_box()["width"] > 0, col
     page.close()
 
 

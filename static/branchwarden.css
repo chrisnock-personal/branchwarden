@@ -495,12 +495,13 @@ td .badge + div, td > div > .badge { margin-top: 4px; }
   table.pr-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 6px; padding: 12px 16px; border-top: 1px solid var(--border); }
   table.pr-table td { border: 0; padding: 0; min-width: 0; }
   table.pr-table td:nth-child(1) { grid-column: 1 / -1; }
-  /* PR page: author and checks hidden on phones; state and waiting in the row, reviewers below. */
-  table.pr-full td:nth-child(2), table.pr-full td:nth-child(4) { display: none; }
-  table.pr-full td:nth-child(3) { grid-column: 1; grid-row: 2; }
-  table.pr-full td:nth-child(5) { grid-column: 1; grid-row: 3; }
-  table.pr-full td:nth-child(6) { grid-column: 2; grid-row: 2; text-align: right; }
-  table.pr-full td:nth-child(7) { grid-column: 2; grid-row: 3; justify-self: end; }
+  /* PR page: author and checks stay visible on phones (#64 review); state and waiting in the row, reviewers and action below. */
+  table.pr-full td:nth-child(2) { grid-column: 1; grid-row: 2; }
+  table.pr-full td:nth-child(4) { grid-column: 2; grid-row: 2; text-align: right; }
+  table.pr-full td:nth-child(3) { grid-column: 1; grid-row: 3; }
+  table.pr-full td:nth-child(6) { grid-column: 2; grid-row: 3; text-align: right; }
+  table.pr-full td:nth-child(5) { grid-column: 1; grid-row: 4; }
+  table.pr-full td:nth-child(7) { grid-column: 2; grid-row: 4; justify-self: end; }
   /* Overview "Needs attention": state and waiting in the row, reviewers below. */
   table.pr-attention td:nth-child(2) { grid-column: 1; grid-row: 2; }
   table.pr-attention td:nth-child(3) { grid-column: 1; grid-row: 3; }
