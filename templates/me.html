@@ -39,7 +39,7 @@
   <section class="card panel" aria-labelledby="rev-h">
     <div class="panel-head"><h2 id="rev-h">Waiting on your review</h2><span class="hint">oldest request first</span></div>
     {% if w.to_review %}
-    <div class="scroll"><table style="min-width: 680px">
+    <div class="scroll"><table class="me-review" style="min-width: 680px">
       <thead><tr><th>Pull request</th><th>Author</th><th>State</th><th>Asked</th><th><span class="sr-only">Action</span></th></tr></thead>
       <tbody>{% for p in w.to_review %}<tr>
         <td><a class="pr-title" href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a><div class="pr-sub">{{ p.ref }} · +{{ p.additions }} −{{ p.deletions }}</div></td>
@@ -55,7 +55,7 @@
   <section class="card panel" aria-labelledby="mine-h">
     <div class="panel-head"><h2 id="mine-h">Your pull requests</h2><span class="hint">the ones that need you first</span></div>
     {% if w.mine %}
-    <div class="scroll"><table style="min-width: 760px">
+    <div class="scroll"><table class="me-mine" style="min-width: 760px">
       <thead><tr><th>Pull request</th><th>State</th><th>Checks</th><th>Reviewers</th><th>Next</th><th>Waiting</th></tr></thead>
       <tbody>{% for p in w.mine %}<tr>
         <td><a class="pr-title" href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a><div class="pr-sub">{{ p.ref }} · {{ p.head_ref }}</div></td>

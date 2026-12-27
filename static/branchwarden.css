@@ -521,3 +521,45 @@ td .badge + div, td > div > .badge { margin-top: 4px; }
   table.pr-attention td:nth-child(4) { grid-column: 2; grid-row: 2; text-align: right; }
   table.pr-attention td:nth-child(5) { grid-column: 2; grid-row: 3; justify-self: end; }
 }
+
+/* Phone cards for the Users, Deliveries, Me and Branches tables (below 560 px). Desktop unchanged. */
+@media (max-width: 560px) {
+  .people, .deliveries-t, .me-review, .me-mine, .branches-t { min-width: 0 !important; }
+  .people thead, .deliveries-t thead, .me-review thead, .me-mine thead, .branches-t thead { display: none; }
+  .people tbody tr, .deliveries-t tbody tr, .me-review tbody tr, .me-mine tbody tr, .branches-t tbody tr {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 12px; row-gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); }
+  .people td, .deliveries-t td, .me-review td, .me-mine td, .branches-t td { border: 0; padding: 0; min-width: 0; }
+  /* Settings > Users */
+  .people td:nth-child(1) { grid-column: 1 / -1; }
+  .people td:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .people td:nth-child(3) { grid-column: 2; grid-row: 2; text-align: right !important; font-size: 13px; }
+  .people td:nth-child(4) { grid-column: 1 / -1; grid-row: 3; text-align: left !important; white-space: normal !important; }
+  .people td:nth-child(4) form, .people td:nth-child(4) button { display: inline-block; }
+  /* Deliveries */
+  .deliveries-t { row-gap: 4px; }
+  .deliveries-t tbody tr { row-gap: 4px; }
+  .deliveries-t td:nth-child(1) { grid-column: 1 / -1; grid-row: 3; font-size: 13px; }
+  .deliveries-t td:nth-child(2) { grid-column: 1; grid-row: 1; }
+  .deliveries-t td:nth-child(4) { grid-column: 2; grid-row: 1; justify-self: end; }
+  .deliveries-t td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; }
+  /* Me: to review */
+  .me-review td:nth-child(1) { grid-column: 1 / -1; }
+  .me-review td:nth-child(2) { grid-column: 1; grid-row: 2; font-size: 13px; }
+  .me-review td:nth-child(3) { grid-column: 2; grid-row: 2; justify-self: end; }
+  .me-review td:nth-child(4) { grid-column: 1; grid-row: 3; font-size: 13px; }
+  .me-review td:nth-child(5) { grid-column: 2; grid-row: 3; justify-self: end; }
+  /* Me: my pull requests */
+  .me-mine td:nth-child(1) { grid-column: 1 / -1; }
+  .me-mine td:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .me-mine td:nth-child(6) { grid-column: 2; grid-row: 2; justify-self: end; font-size: 13px; }
+  .me-mine td:nth-child(3) { grid-column: 1; grid-row: 3; font-size: 13px; }
+  .me-mine td:nth-child(4) { grid-column: 2; grid-row: 3; justify-self: end; }
+  .me-mine td:nth-child(5) { grid-column: 1 / -1; grid-row: 4; }
+  /* Branches */
+  .branches-t td:nth-child(1) { grid-column: 1 / -1; }
+  .branches-t td:nth-child(2) { grid-column: 1; grid-row: 2; font-size: 13px; }
+  .branches-t td:nth-child(4) { grid-column: 2; grid-row: 2; justify-self: end; }
+  .branches-t td:nth-child(3) { grid-column: 1; grid-row: 3; }
+  .branches-t td:nth-child(5) { grid-column: 2; grid-row: 3; justify-self: end; }
+  .branches-t .acts { flex-wrap: wrap; justify-content: flex-end; }
+}
