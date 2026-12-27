@@ -132,8 +132,10 @@ Branchwarden picks the new permission up on its next scan.
 - **The morning message:** the rule under *Settings › Channels and
   reminders*. Each person turns it on from My work and picks Slack or Teams.
 - **The MCP service**, for AI agents on other machines:
-  `podman-compose --profile mcp up -d`. It listens on 8765 (see the README's
-  *The MCP service*).
+  `podman-compose -f docker-compose.yml -f docker-compose.mcp.yml up -d mcp`. It
+  listens on 8765 (see the README's *The MCP service*). This replaces
+  `podman-compose --profile mcp up -d`: the compose file no longer uses profiles,
+  so a plain `up -d` no longer starts MCP on any version of podman-compose.
 - **A nightly backup:** the systemd timer in the README's *Backups*.
 
 ## Going back

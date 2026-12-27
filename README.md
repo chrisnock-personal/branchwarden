@@ -376,10 +376,11 @@ branchwarden me
 ### The MCP service, for AI agents on other machines
 
 The image includes the CLI, so the HTTP MCP server can run as one more
-container next to the app. It's optional, and it starts only when asked:
+container next to the app. It's optional, and it starts only when asked. Use
+both compose files; a plain `up -d` does not start it:
 
 ```bash
-podman-compose --profile mcp up -d
+podman-compose -f docker-compose.yml -f docker-compose.mcp.yml up -d mcp
 ```
 
 - **Address:** it listens on 8765 (`MCP_EXPOSE` in `.env`) at

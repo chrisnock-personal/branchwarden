@@ -2,7 +2,7 @@
 """
 mcp_service.py
 ~~~~~~~~~~~~~~
-The mcp service (compose profile "mcp", or the branchwarden-mcp quadlet):
+The mcp service (docker-compose.mcp.yml, or the branchwarden-mcp quadlet):
 `branchwarden mcp --http` next to the app, for AI agents on other machines.
 
 It reaches the dashboard over the stack's own network and pins the dashboard's
