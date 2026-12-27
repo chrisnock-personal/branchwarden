@@ -293,8 +293,11 @@ def scan_settings(conn, form: Mapping, actor: str) -> Result:
         return refused(f"Repos scanned at once must be a number of repos, 1 to {scanner.MAX_SCAN_THREADS}.")
     changes["SCAN_THREADS"] = threads
     for key in ("PUBLIC_URL", "GITHUB_API_URL"):
-        if changes[key] and urlsplit(changes[key]).scheme != "https":
-            return refused(f"{settings.label(key)} must start with https://")
+        if changes[key]:
+            parts = urlsplit(changes[key])
+            # GH #59: https:// alone is not an address; it needs a host too.
+            if parts.scheme != "https" or not parts.hostname:
+                return refused(f"{settings.label(key)} must start with https:// and name a host, such as https://github.example.com")
     for key in settings.secrets_to_clear(values, changes):
         changes[key] = None  # sent to the old address; must be entered again
     lines = settings.save(conn, changes, actor)
@@ -590,15 +593,18 @@ def people_save(conn, form: Mapping, actor: str) -> Result:
         r = person_save(conn, login, names[i] if i < len(names) else "", teams_ids[i] if i < len(teams_ids) else "",
                         slack_ids[i] if i < len(slack_ids) else "")
         if not r.ok and "Slack" in r.message:
-            bad.append(login.strip().lower())
-            r = person_save(conn, login, names[i], teams_ids[i], "")
+            # GH #58: keep the Slack ID already saved; only the typed one is refused.
+            key = (login or "").strip().lower()
+            saved = db.one(conn, "SELECT slack_id FROM people WHERE login = %s", (key,))
+            bad.append(key)
+            r = person_save(conn, login, names[i], teams_ids[i], saved["slack_id"] if saved else "")
         changed += 1 if r.data.get("changed") else 0
     if changed:
         settings.history_add(conn, actor, f"People: updated {changed}")
     msg = f"Saved {changed} {'person' if changed == 1 else 'people'}." if changed else "Nothing changed."
     if bad:
-        msg += (f" Slack member IDs look like U01ABCDEF2 (Profile › ⋮ › Copy member ID); left blank for "
-                f"{', '.join(bad)}.")
+        msg += (f" Slack member IDs look like U01ABCDEF2 (Profile › ⋮ › Copy member ID); the typed ID was "
+                f"refused and the saved one kept for {', '.join(bad)}.")
     return done(msg, "ok" if changed and not bad else ("bad" if bad else "info"), changed=changed, bad=bad)
 
 

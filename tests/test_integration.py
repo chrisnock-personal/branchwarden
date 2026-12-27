@@ -172,6 +172,15 @@ def test_scan_threads_setting(db_url):
         assert settings.load(conn)["SCAN_THREADS"] == "2"
 
 
+def test_scan_urls_need_a_host_not_just_https(db_url):
+    # GH #59: "https://" alone saved as "https:" and broke every link and scan.
+    with db.get_conn() as conn:
+        assert not actions.scan_settings(conn, {"PUBLIC_URL": "https://"}, "test").ok
+        assert not actions.scan_settings(conn, {"GITHUB_API_URL": "https:///"}, "test").ok
+        assert actions.scan_settings(conn, {"PUBLIC_URL": "https://bw.example.com/"}, "test").ok
+        assert settings.load(conn)["PUBLIC_URL"] == "https://bw.example.com"
+
+
 def test_scan_log_records_timing_and_points(db_url, monkeypatch):
     gh = FakeGitHub()
     monkeypatch.setattr(worker, "Connections", lambda values: Conns(gh))
@@ -371,3 +380,13 @@ def test_switch_form_fields_only_switch_the_channel(db_url):
         r = actions.channel_update(conn, cid, {"csrf": "tok", "toggle": "1"}, "test")
         assert "switched on" in r.message
         assert db.one(conn, "SELECT enabled FROM channels WHERE id = %s", (cid,))["enabled"] is True
+
+def test_a_refused_slack_id_keeps_the_saved_one(db_url):
+    # GH #58: a typed Slack ID that is refused must not erase the saved one.
+    with db.get_conn() as conn:
+        assert actions.people_save(conn, {"login": ["ann"], "name": ["Ann"], "teams_id": [""],
+                                          "slack_id": ["U01ABCDEF2"]}, "test").ok
+        r = actions.people_save(conn, {"login": ["ann"], "name": ["Ann"], "teams_id": [""],
+                                       "slack_id": ["U01ABC"]}, "test")
+        assert "kept" in r.message
+        assert db.one(conn, "SELECT slack_id FROM people WHERE login = 'ann'")["slack_id"] == "U01ABCDEF2"
