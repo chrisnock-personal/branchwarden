@@ -1,8 +1,18 @@
 name: branchwarden
 
+# Container logs: json-file keeps at most 4 x 50 MB (200 MB) per service, then
+# rotates. Docker's json-file driver has no age limit, so the 30-day log age
+# limit is not enforced by this file.
+x-container-logs: &container-logs
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "4"
+
 services:
 
   db:
+    logging: *container-logs
     image: docker.io/library/postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -20,6 +30,7 @@ services:
       retries: 10
 
   worker:
+    logging: *container-logs
     # The published image; `podman-compose build` makes it from this checkout instead.
     image: ghcr.io/chrisnock-personal/branchwarden:${BRANCHWARDEN_VERSION:-latest}
     build: .
@@ -42,6 +53,7 @@ services:
       start_period: 60s
 
   dashboard:
+    logging: *container-logs
     image: ghcr.io/chrisnock-personal/branchwarden:${BRANCHWARDEN_VERSION:-latest}
     restart: unless-stopped
     entrypoint: ["./entrypoint.sh"]
