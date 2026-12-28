@@ -262,11 +262,6 @@ UNCOVERED_SCREENS = [
 ]
 
 
-# GitHub settings is wider than a 360 px phone: an open layout issue. It is
-# checked by its own expected-failure test below, so CI stays green until fixed.
-KNOWN_OVERFLOW_AT_360 = {"/settings/github"}
-
-
 @pytest.mark.parametrize("width", [360, 390, 1280])
 def test_uncovered_screens_fit_and_show_heading(browser_page, width):
     from playwright.sync_api import expect
@@ -276,8 +271,6 @@ def test_uncovered_screens_fit_and_show_heading(browser_page, width):
     errors = []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
     for path, heading in UNCOVERED_SCREENS:
-        if width == 360 and path in KNOWN_OVERFLOW_AT_360:
-            continue  # see test_settings_github_fits_360
         page.goto(server + path)
         expect(page.locator("h1", has_text=heading).first).to_be_visible()
         overflow = page.evaluate(
@@ -296,11 +289,14 @@ def test_uncovered_screens_fit_and_show_heading(browser_page, width):
     page.close()
 
 
-@pytest.mark.xfail(strict=True, reason="GitHub settings overflows sideways at 360 px")
 def test_settings_github_fits_360(browser_page):
     browser, server = browser_page
     page = _open(browser, server, 360)
     page.goto(server + "/settings/github")
+    wide = page.evaluate("""() => [...document.querySelectorAll('body *')]
+        .filter((e) => e.getBoundingClientRect().right > window.innerWidth + 0.5)
+        .slice(0, 5)
+        .map((e) => e.tagName + '.' + e.className + ' right=' + Math.round(e.getBoundingClientRect().right) + ' ' + e.outerHTML.slice(0, 120))""")
     overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
-    assert overflow <= 0, overflow
+    assert overflow <= 0, (overflow, wide)
     page.close()
