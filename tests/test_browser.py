@@ -245,3 +245,45 @@ def test_demo_banner_hides_for_the_session(browser_page):
     page.goto(server + "/pulls")
     expect(page.locator("#demo-banner")).to_have_count(0)
     page.close()
+
+
+# Screens with no earlier real browser check: heading visible, no sideways
+# scroll, and no page errors, at phone (360, 390) and desktop (1280) widths.
+UNCOVERED_SCREENS = [
+    ("/workflows", "Workflows"),
+    ("/metrics", "Metrics"),
+    ("/mvp", "MVP"),
+    ("/me/tokens", "API tokens"),
+    ("/settings/github", "GitHub"),
+    ("/settings/notifications", "Channels and reminders"),
+    ("/settings/people", "People"),
+    ("/settings/tls", "TLS certificate"),
+    ("/settings/users", "Users and access"),
+]
+
+
+@pytest.mark.parametrize("width", [360, 390, 1280])
+def test_uncovered_screens_fit_and_show_heading(browser_page, width):
+    from playwright.sync_api import expect
+
+    browser, server = browser_page
+    page = _open(browser, server, width)
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    for path, heading in UNCOVERED_SCREENS:
+        page.goto(server + path)
+        expect(page.locator("h1", has_text=heading).first).to_be_visible()
+        overflow = page.evaluate(
+            "() => document.documentElement.scrollWidth - window.innerWidth"
+        )
+        assert overflow <= 0, (path, width, overflow)
+    # The repo detail page is titled with the repo name; reach it from the list.
+    page.goto(server + "/repos")
+    page.click(".repo .repo-main >> text=billing-api")
+    expect(page.locator("h1").first).to_be_visible()
+    overflow = page.evaluate(
+        "() => document.documentElement.scrollWidth - window.innerWidth"
+    )
+    assert overflow <= 0, ("repo detail", width, overflow)
+    assert errors == [], errors
+    page.close()
