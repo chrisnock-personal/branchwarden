@@ -178,7 +178,6 @@ and acts as itself.
    - Checks: read
    - Members: read
    - Actions: read
-   - Issues: read (optional: only for the list of open issues a merged pull request mentions; without it that list says "not checked")
 2. Subscribe it to these events: *Pull request*, *Pull request review*, *Check suite*, *Push*, *Create*, *Delete*, *Workflow run*.
 3. Set its webhook URL to `https://<branchwarden>/github/webhook`, with a random secret.
 4. Generate a private key, then install the App on the organisation.
