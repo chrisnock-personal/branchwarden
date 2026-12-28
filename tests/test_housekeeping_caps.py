@@ -63,3 +63,20 @@ def test_limits_come_from_the_environment(monkeypatch):
     assert housekeeping._cap_mb(housekeeping.SAVED_CAP_ENV, 2048) == 2048
     monkeypatch.setenv(housekeeping.SAVED_CAP_ENV, "not a number")
     assert housekeeping._cap_mb(housekeeping.SAVED_CAP_ENV, 2048) == 2048
+
+
+def test_size_cap_never_removes_open_scan_or_run(db_url, monkeypatch):
+    """Review fix (PR #72): an open scan (no finished_at) or a run that is not completed is never culled,
+    even when it is the oldest row and the table is far over its cap."""
+    monkeypatch.setenv("BRANCHWARDEN_SAVED_CAP_MB", "0.0001")  # about 100 bytes
+    with db.get_conn() as conn:
+        db.execute(conn, """INSERT INTO scan_log (started_at, finished_at, trigger)
+                            VALUES (NOW() - INTERVAL '3 days', NULL, 'schedule')""")
+        for i in range(3):
+            db.execute(conn, """INSERT INTO scan_log (started_at, finished_at, trigger)
+                                VALUES (NOW() - (%s || ' hours')::interval, NOW(), 'schedule')""", (str(i + 1),))
+        housekeeping.prune(conn, {})
+        open_left = db.rows(conn, "SELECT id FROM scan_log WHERE finished_at IS NULL")
+        assert len(open_left) == 1
+        # Finished rows were culled down to the newest one.
+        assert db.one(conn, "SELECT COUNT(*) AS n FROM scan_log WHERE finished_at IS NOT NULL")["n"] == 1

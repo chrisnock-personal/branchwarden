@@ -41,6 +41,9 @@ services:
     env_file: .env
     environment:
       POSTGRES_HOST: db
+      # Size caps (MB, 0 = off). Empty falls back to the code default.
+      BRANCHWARDEN_LOG_CAP_MB: ${BRANCHWARDEN_LOG_CAP_MB:-}
+      BRANCHWARDEN_SAVED_CAP_MB: ${BRANCHWARDEN_SAVED_CAP_MB:-}
     volumes:
       # Lower-case z: shared with the dashboard (Z would make it private to one container under SELinux).
       - keys:/keys:z
@@ -65,6 +68,8 @@ services:
     env_file: .env
     environment:
       POSTGRES_HOST: db
+      BRANCHWARDEN_LOG_CAP_MB: ${BRANCHWARDEN_LOG_CAP_MB:-}
+      BRANCHWARDEN_SAVED_CAP_MB: ${BRANCHWARDEN_SAVED_CAP_MB:-}
     volumes:
       - keys:/keys:z
       - certs:/certs:z

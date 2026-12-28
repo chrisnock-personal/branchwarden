@@ -30,12 +30,13 @@ log = logging.getLogger("branchwarden.housekeeping")
 LOG_CAP_ENV, LOG_CAP_MB = "BRANCHWARDEN_LOG_CAP_MB", 200
 SAVED_CAP_ENV, SAVED_CAP_MB = "BRANCHWARDEN_SAVED_CAP_MB", 2048
 
-# (label, table, time column, row filter, cap env, default MB)
+# (label, table, time column, row filter, cap env, default MB). Only finished rows count and can be culled:
+# open scans (no finished_at) and runs not yet completed are never removed by the size cap.
 SIZE_CAPS = [
     ("webhook events", "webhook_log", "received_at", "TRUE", LOG_CAP_ENV, LOG_CAP_MB),
     ("messages", "notifications", "created_at", "status <> 'pending'", SAVED_CAP_ENV, SAVED_CAP_MB),
-    ("scans", "scan_log", "started_at", "TRUE", SAVED_CAP_ENV, SAVED_CAP_MB),
-    ("workflow runs", "workflow_runs", "created_at", "TRUE", SAVED_CAP_ENV, SAVED_CAP_MB),
+    ("scans", "scan_log", "started_at", "finished_at IS NOT NULL", SAVED_CAP_ENV, SAVED_CAP_MB),
+    ("workflow runs", "workflow_runs", "created_at", "status = 'completed'", SAVED_CAP_ENV, SAVED_CAP_MB),
 ]
 
 
