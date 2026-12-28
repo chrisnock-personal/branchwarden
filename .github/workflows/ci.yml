@@ -36,6 +36,8 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Tests
         run: python -m pytest -q
+      - name: Backup age and size limits
+        run: tests/backup_prune.sh
       - name: Known vulnerabilities in dependencies
         run: pip-audit -r requirements.txt -r requirements-mcp.txt
       - name: Secrets in the history

@@ -15,6 +15,7 @@
 # Usage (from the directory with docker-compose.yml and .env):
 #   deploy/backup.sh -r age1…            # or -R recipients.txt, or BACKUP_RECIPIENT=age1…
 #   deploy/backup.sh -r age1… -o /backups --keep 14
+#   deploy/backup.sh -r age1… -o /backups --keep-days 90 --max-mb 20480   # off unless given
 # Quadlets (container names, not compose services):
 #   deploy/backup.sh -r age1… --db-container branchwarden-db
 # Settings, from the environment:
@@ -27,6 +28,8 @@ COMPOSE="${COMPOSE:-podman-compose}"
 AGE="${AGE:-age}"
 OUT="."
 KEEP=0
+KEEP_DAYS=0     # remove backups older than this many days (0: no age limit)
+MAX_MB=0        # remove the oldest while the backups total more than this (0: no size limit)
 DB_CONTAINER=""
 KEYS_VOLUME="${KEYS_VOLUME:-branchwarden_keys}"
 CERTS_VOLUME="${CERTS_VOLUME:-branchwarden_certs}"
@@ -43,6 +46,8 @@ while [ $# -gt 0 ]; do
         -R) RECIPIENTS+=(-R "$2"); shift 2 ;;
         -o) OUT="$2"; shift 2 ;;
         --keep) KEEP="$2"; shift 2 ;;
+        --keep-days) KEEP_DAYS="$2"; shift 2 ;;
+        --max-mb) MAX_MB="$2"; shift 2 ;;
         --db-container) DB_CONTAINER="$2"; shift 2 ;;
         -h|--help) usage ;;
         *) die "unknown option $1 (see --help)" ;;
@@ -50,6 +55,8 @@ while [ $# -gt 0 ]; do
 done
 [ ${#RECIPIENTS[@]} -gt 0 ] || die "give at least one age recipient: -r age1… or -R file (see --help)"
 [[ "$KEEP" =~ ^[0-9]+$ ]] || die "--keep takes a number"
+[[ "$KEEP_DAYS" =~ ^[0-9]+$ ]] || die "--keep-days takes a number"
+[[ "$MAX_MB" =~ ^[0-9]+$ ]] || die "--max-mb takes a number"
 mkdir -p "$OUT"
 
 db_exec() {   # run a command in the database container, with stdin
@@ -91,4 +98,41 @@ if [ "$KEEP" -gt 0 ]; then
     ls -1t "$OUT"/branchwarden-*.tar.age 2>/dev/null | tail -n +"$((KEEP + 1))" | while read -r old; do
         rm -f -- "$old" && echo "Removed old backup: $old"
     done
+fi
+
+# Age and size limits (both off unless given). The backup just written is never removed.
+prune_old_backups() {   # dir, the newest backup, max age in days, max total MB
+    local dir="$1" newest="$2" days="$3" mb="$4"
+    local now f i n total=0 cap=$((mb * 1024 * 1024))
+    local -a names=() sizes=() gone=()
+    now="$(date +%s)"
+    while IFS= read -r f; do
+        [ -f "$f" ] && [ ! -L "$f" ] || continue
+        names+=("$f")
+    done < <(ls -1tr "$dir"/branchwarden-*.tar.age 2>/dev/null || true)
+    n=${#names[@]}
+    for ((i = 0; i < n; i++)); do
+        f="${names[i]}"
+        sizes[i]="$(stat -c %s -- "$f")"
+        gone[i]=0
+        if [ "$days" -gt 0 ] && [ "$f" != "$newest" ] && [ $((now - $(stat -c %Y -- "$f"))) -gt $((days * 86400)) ]; then
+            rm -f -- "$f" && echo "Removed old backup (over $days days): $f"
+            gone[i]=1
+        fi
+    done
+    if [ "$cap" -gt 0 ]; then
+        for ((i = 0; i < n; i++)); do
+            if [ "${gone[i]}" = 0 ]; then total=$((total + sizes[i])); fi
+        done
+        for ((i = 0; i < n && total > cap; i++)); do
+            f="${names[i]}"
+            [ "${gone[i]}" = 0 ] && [ "$f" != "$newest" ] || continue
+            rm -f -- "$f" && echo "Removed old backup (over $mb MB in total): $f"
+            gone[i]=1
+            total=$((total - sizes[i]))
+        done
+    fi
+}
+if [ "$KEEP_DAYS" -gt 0 ] || [ "$MAX_MB" -gt 0 ]; then
+    prune_old_backups "$OUT" "$file" "$KEEP_DAYS" "$MAX_MB"
 fi

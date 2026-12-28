@@ -6,6 +6,12 @@ All notable changes to Branchwarden. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Backups can be limited by age and total size** (#57). `deploy/backup.sh`
+  takes `--keep-days` and `--max-mb`. Both are off unless given, the newest
+  backup is never removed, and only `branchwarden-*.tar.age` files are touched.
+
 ### Security
 
 - **The sign-in throttle no longer keeps every failed email in memory**
