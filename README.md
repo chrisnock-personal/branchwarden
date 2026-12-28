@@ -508,6 +508,11 @@ age-keygen -o branchwarden-backup.key           # once, on your own machine; not
 deploy/backup.sh -r age1… -o /backups --keep 14  # from the directory with docker-compose.yml
 ```
 
+Older backups can also be removed by age or total size: `--keep-days 90` removes
+backups older than 90 days, and `--max-mb 20480` removes the oldest while the
+backups total more than 20 GB. Both are off unless given, and the backup just
+written is never removed.
+
 To restore, on the same host or a fresh one with the repo (or just the compose
 file and `deploy/`) in place:
 
