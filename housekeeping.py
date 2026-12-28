@@ -13,6 +13,7 @@ Keeping the database small, and a daily snapshot for the trend charts.
 from __future__ import annotations
 
 import logging
+import os
 from datetime import date, datetime, timezone
 from typing import Optional
 
@@ -21,6 +22,48 @@ import db
 import settings
 
 log = logging.getLogger("branchwarden.housekeeping")
+
+
+# Size caps (GH #57). Environment only, 0 turns a cap off. Past the cap, the
+# oldest rows go first; the newest row always stays. Log-type tables get the
+# log cap (200 MB), run and message history the saved-outputs cap (2 GB).
+LOG_CAP_ENV, LOG_CAP_MB = "BRANCHWARDEN_LOG_CAP_MB", 200
+SAVED_CAP_ENV, SAVED_CAP_MB = "BRANCHWARDEN_SAVED_CAP_MB", 2048
+
+# (label, table, time column, row filter, cap env, default MB)
+SIZE_CAPS = [
+    ("webhook events", "webhook_log", "received_at", "TRUE", LOG_CAP_ENV, LOG_CAP_MB),
+    ("messages", "notifications", "created_at", "status <> 'pending'", SAVED_CAP_ENV, SAVED_CAP_MB),
+    ("scans", "scan_log", "started_at", "TRUE", SAVED_CAP_ENV, SAVED_CAP_MB),
+    ("workflow runs", "workflow_runs", "created_at", "TRUE", SAVED_CAP_ENV, SAVED_CAP_MB),
+]
+
+
+def _cap_mb(name: str, default: float) -> float:
+    try:
+        return max(0.0, float(os.getenv(name, str(default)).strip() or default))
+    except ValueError:
+        return float(default)
+
+
+def cap_table(conn, table: str, time_col: str, where: str, max_bytes: int) -> int:
+    """Deletes the oldest rows of a table (rows matching `where`) until their total size, measured per row
+    with pg_column_size, is at most max_bytes. The newest matching row is never deleted. Returns the count."""
+    if max_bytes <= 0:
+        return 0
+    return db.execute(conn, f"""
+        DELETE FROM {table} WHERE id IN (
+          SELECT id FROM (
+            SELECT id, total,
+                   COALESCE(SUM(bytes) OVER (ORDER BY {time_col}, id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0) AS before
+            FROM (
+              SELECT r.id, r.{time_col}, pg_column_size(r.*) AS bytes, SUM(pg_column_size(r.*)) OVER () AS total
+              FROM {table} r WHERE {where}
+            ) sized
+          ) ranked
+          WHERE total > %s AND before < total - %s
+            AND id <> (SELECT id FROM {table} WHERE {where} ORDER BY {time_col} DESC, id DESC LIMIT 1)
+        )""", (max_bytes, max_bytes))
 
 
 def prune(conn, values: dict) -> dict:
@@ -40,6 +83,10 @@ def prune(conn, values: dict) -> dict:
         "snoozes": db.execute(conn, "DELETE FROM snoozes WHERE until < NOW() - INTERVAL '1 day'"),
         "daily counts": db.execute(conn, "DELETE FROM daily WHERE day < CURRENT_DATE - %s", (pr_days,)),
     }
+    for label, table, time_col, where, cap_env, cap_default in SIZE_CAPS:
+        cap_mb = _cap_mb(cap_env, cap_default)
+        if cap_mb:
+            removed[f"{label} (size cap)"] = cap_table(conn, table, time_col, where, int(cap_mb * 1024 * 1024))
     removed = {k: v for k, v in removed.items() if v}
     if removed:
         log.info("Housekeeping removed %s", ", ".join(f"{n} {k}" for k, n in removed.items()))
