@@ -182,7 +182,7 @@ nav.sections a.current { background: var(--surface2); color: var(--text); font-w
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field.wide { grid-column: 1 / -1; }
 .field > label, .field > .label, fieldset legend { font-size: 13px; font-weight: 600; color: var(--text2); }
-.field .help { font-size: 12px; color: var(--muted); }
+.field .help { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 fieldset { margin: 0; padding: 0; border: 0; }
 .input, .settings-main select, textarea.input {
   min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border);
