@@ -108,6 +108,8 @@ def guard():
 def _safe_next(target: Optional[str]) -> str:
     if not target or not target.startswith("/") or target.startswith("//") or "\\" in target:
         return "/"
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in target):
+        return "/"
     return target.rstrip("?")
 
 
