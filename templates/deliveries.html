@@ -44,16 +44,16 @@
       </div>
     </div>
     {% if rows %}
-    <div class="scroll"><table style="min-width: 760px">
+    <div class="scroll"><table style="min-width: 760px" class="phone-cards">
       <thead><tr><th>Queued</th><th>Channel</th><th>Kind</th><th>Message</th><th>Status</th><th style="text-align: right">Attempts</th><th>Error</th></tr></thead>
       <tbody>{% for r in rows %}<tr>
-        <td class="nowrap sub">{{ r.created_at.strftime('%d %b %H:%M:%S') }}</td>
-        <td class="nowrap">{{ 'Teams' if r.channel_kind == 'teams' else 'Slack' }} · {{ r.channel_name }}</td>
-        <td class="nowrap sub">{{ r.kind }}</td>
-        <td><div>{{ r.heading }}</div>{% if r.subject %}<div class="pr-sub">{{ r.subject }}</div>{% endif %}</td>
-        <td class="nowrap"><span class="badge {{ {'sent': 'good', 'failed': 'bad', 'pending': 'warn'}[r.status] }}">{{ r.status }}</span></td>
-        <td class="sub" style="text-align: right">{{ r.attempts }}</td>
-        <td class="sub">{{ r.last_error or '—' }}</td>
+        <td data-label="Queued" class="nowrap sub">{{ r.created_at.strftime('%d %b %H:%M:%S') }}</td>
+        <td data-label="Channel" class="nowrap">{{ 'Teams' if r.channel_kind == 'teams' else 'Slack' }} · {{ r.channel_name }}</td>
+        <td data-label="Kind" class="nowrap sub">{{ r.kind }}</td>
+        <td data-label="Message"><div>{{ r.heading }}</div>{% if r.subject %}<div class="pr-sub">{{ r.subject }}</div>{% endif %}</td>
+        <td data-label="Status" class="nowrap"><span class="badge {{ {'sent': 'good', 'failed': 'bad', 'pending': 'warn'}[r.status] }}">{{ r.status }}</span></td>
+        <td data-label="Attempts" class="sub" style="text-align: right">{{ r.attempts }}</td>
+        <td data-label="Error" class="sub">{{ r.last_error or '—' }}</td>
       </tr>{% endfor %}</tbody>
     </table></div>
     {% else %}<div class="empty">No messages{{ '' if status == 'all' else ' with this status' }}.</div>{% endif %}
@@ -62,19 +62,19 @@
   <section class="card panel" aria-labelledby="scan-h">
     <div class="panel-head"><h2 id="scan-h">Scans</h2><span class="hint">last 30</span></div>
     {% if scans %}
-    <div class="scroll"><table style="min-width: 720px">
+    <div class="scroll"><table style="min-width: 720px" class="phone-cards">
       <thead><tr><th>Started</th><th>Trigger</th><th style="text-align: right" title="Repos read in full, and how many were unchanged and skipped">Repos (unchanged)</th><th style="text-align: right">Open PRs</th><th style="text-align: right">Branches</th><th style="text-align: right">Events</th><th style="text-align: right">Requests</th><th style="text-align: right" title="GitHub API points spent; one per request when GitHub doesn't report a query's cost">Points</th><th>API left</th><th>Problems</th></tr></thead>
       <tbody>{% for s in scans %}<tr>
-        <td class="nowrap sub">{{ s.started_at.strftime('%d %b %H:%M:%S') }}{% if s.finished_at %} · {{ ((s.finished_at - s.started_at).total_seconds())|round(1) }} s{% else %} · running{% endif %}</td>
-        <td class="nowrap sub">{{ s.trigger }}</td>
-        <td class="sub" style="text-align: right">{{ s.repos }}{% if s.skipped %} <span class="hint">({{ s.skipped }})</span>{% endif %}</td>
-        <td class="sub" style="text-align: right">{{ s.prs }}</td>
-        <td class="sub" style="text-align: right">{{ s.branches }}</td>
-        <td class="sub" style="text-align: right">{{ s.events }}</td>
-        <td class="sub" style="text-align: right">{{ s.requests if s.requests is not none else '—' }}</td>
-        <td class="sub" style="text-align: right">{{ s.api_points if s.api_points is not none else '—' }}</td>
-        <td class="nowrap mono sub" style="font-size: 13px">{{ s.rate_remaining if s.rate_remaining is not none else '—' }}</td>
-        <td class="sub {{ 'tone-bad' if s.error }}">{{ s.error or '—' }}</td>
+        <td data-label="Started" class="nowrap sub">{{ s.started_at.strftime('%d %b %H:%M:%S') }}{% if s.finished_at %} · {{ ((s.finished_at - s.started_at).total_seconds())|round(1) }} s{% else %} · running{% endif %}</td>
+        <td data-label="Trigger" class="nowrap sub">{{ s.trigger }}</td>
+        <td data-label="Repos (unchanged)" class="sub" style="text-align: right">{{ s.repos }}{% if s.skipped %} <span class="hint">({{ s.skipped }})</span>{% endif %}</td>
+        <td data-label="Open PRs" class="sub" style="text-align: right">{{ s.prs }}</td>
+        <td data-label="Branches" class="sub" style="text-align: right">{{ s.branches }}</td>
+        <td data-label="Events" class="sub" style="text-align: right">{{ s.events }}</td>
+        <td data-label="Requests" class="sub" style="text-align: right">{{ s.requests if s.requests is not none else '—' }}</td>
+        <td data-label="Points" class="sub" style="text-align: right">{{ s.api_points if s.api_points is not none else '—' }}</td>
+        <td data-label="API left" class="nowrap mono sub" style="font-size: 13px">{{ s.rate_remaining if s.rate_remaining is not none else '—' }}</td>
+        <td data-label="Problems" class="sub {{ 'tone-bad' if s.error }}">{{ s.error or '—' }}</td>
       </tr>{% endfor %}</tbody>
     </table></div>
     {% else %}<div class="empty">No scans yet.</div>{% endif %}
