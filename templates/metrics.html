@@ -39,11 +39,11 @@
 
   <section class="card panel" aria-labelledby="size-h">
     <div class="panel-head"><h2 id="size-h">By size</h2><span class="hint">do bigger PRs wait longer? Last {{ days }} days</span></div>
-    <div class="scroll"><table style="min-width: 520px">
+    <div class="scroll"><table style="min-width: 520px" class="phone-cards">
       <thead><tr><th>Lines changed</th><th style="text-align: right">Reviewed</th><th style="text-align: right">First review</th><th style="text-align: right">Merged</th><th style="text-align: right">To merge</th></tr></thead>
       <tbody>{% for b in m.by_size %}<tr>
-        <td>{{ b.band }}</td><td class="sub" style="text-align: right">{{ b.reviewed }}</td><td class="sub" style="text-align: right">{{ b.first }}</td>
-        <td class="sub" style="text-align: right">{{ b.merged }}</td><td class="sub" style="text-align: right">{{ b.merge }}</td>
+        <td data-label="Lines changed">{{ b.band }}</td><td data-label="Reviewed" class="sub" style="text-align: right">{{ b.reviewed }}</td><td data-label="First review" class="sub" style="text-align: right">{{ b.first }}</td>
+        <td data-label="Merged" class="sub" style="text-align: right">{{ b.merged }}</td><td data-label="To merge" class="sub" style="text-align: right">{{ b.merge }}</td>
       </tr>{% endfor %}</tbody>
     </table></div>
   </section>
@@ -52,12 +52,12 @@
     <div class="card panel">
       <div class="panel-head"><h2>By repository</h2><span class="hint">last {{ days }} days</span></div>
       {% if m.repos %}
-      <div class="scroll"><table style="min-width: 520px">
+      <div class="scroll"><table style="min-width: 520px" class="phone-cards">
         <thead><tr><th>Repository</th><th style="text-align: right">Reviewed</th><th style="text-align: right">First review</th><th style="text-align: right">Merged</th><th style="text-align: right">To merge</th></tr></thead>
         <tbody>{% for r in m.repos %}<tr>
-          <td><a class="pr-title" href="{{ link(repo=r.full_name) }}">{{ r.name }}</a></td>
-          <td class="sub" style="text-align: right">{{ r.reviewed }}</td><td class="sub" style="text-align: right">{{ r.first }}</td>
-          <td class="sub" style="text-align: right">{{ r.merged }}</td><td class="sub" style="text-align: right">{{ r.merge }}</td>
+          <td data-label="Repository"><a class="pr-title" href="{{ link(repo=r.full_name) }}">{{ r.name }}</a></td>
+          <td data-label="Reviewed" class="sub" style="text-align: right">{{ r.reviewed }}</td><td data-label="First review" class="sub" style="text-align: right">{{ r.first }}</td>
+          <td data-label="Merged" class="sub" style="text-align: right">{{ r.merged }}</td><td data-label="To merge" class="sub" style="text-align: right">{{ r.merge }}</td>
         </tr>{% endfor %}</tbody>
       </table></div>
       {% else %}<div class="empty">No reviews or merges in this period.</div>{% endif %}
@@ -66,10 +66,10 @@
       <div class="panel-head"><h2>Waiting on reviewers now</h2>
         <span class="hint">{{ m.assignments.total }} assigned in {{ days }} days{% if m.assignments.auto %}, {{ m.assignments.auto }} automatically{% endif %}</span></div>
       {% if m.reviewers %}
-      <div class="scroll"><table>
+      <div class="scroll"><table class="phone-cards">
         <thead><tr><th>Reviewer</th><th style="text-align: right">Open requests</th><th>Oldest</th></tr></thead>
         <tbody>{% for r in m.reviewers %}<tr>
-          <td class="mono" style="font-size: 13px">{{ r.login }}</td><td class="sub" style="text-align: right">{{ r.waiting }}</td><td class="sub">{{ r.oldest|ago }}</td>
+          <td data-label="Reviewer" class="mono" style="font-size: 13px">{{ r.login }}</td><td data-label="Open requests" class="sub" style="text-align: right">{{ r.waiting }}</td><td data-label="Oldest" class="sub">{{ r.oldest|ago }}</td>
         </tr>{% endfor %}</tbody>
       </table></div>
       {% else %}<div class="empty">Nobody has a review waiting.</div>{% endif %}

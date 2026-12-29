@@ -1,15 +1,15 @@
 {# The token list and the shown-once box: personal tokens and admins' service tokens. #}
 {% macro token_table(items, service=False) %}
   {% if items %}
-  <div class="scroll"><table style="min-width: 640px">
+  <div class="scroll"><table style="min-width: 640px" class="phone-cards">
     <thead><tr><th>Name</th><th>Token</th><th>Access</th><th>Last used</th><th>Expires</th><th><span class="sr-only">Revoke</span></th></tr></thead>
     <tbody>{% for t in items %}<tr>
-      <td>{{ t.name }}<div class="hint">made {{ t.created_at.strftime('%d %b %Y') }}{% if t.created_by %} by {{ t.created_by }}{% endif %}</div></td>
-      <td class="mono" style="font-size: 13px">{{ t.prefix }}…</td>
-      <td><span class="badge {{ 'muted' if t.scope == 'read' else 'info' }}">{{ 'Read-only' if t.scope == 'read' else 'Read and write' }}</span>{% if t.role %} <span class="badge muted">{{ t.role|capitalize }}</span>{% endif %}</td>
-      <td class="sub nowrap">{{ (t.last_used_at|ago) ~ ' ago' if t.last_used_at else 'Never' }}</td>
-      <td class="sub nowrap">{{ t.expires_at.strftime('%d %b %Y') if t.expires_at else 'Never' }}</td>
-      <td><form method="post" action="{{ url_for('admin.service_token_revoke', token_id=t.id) if service else url_for('token_revoke', token_id=t.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <td data-label="Name">{{ t.name }}<div class="hint">made {{ t.created_at.strftime('%d %b %Y') }}{% if t.created_by %} by {{ t.created_by }}{% endif %}</div></td>
+      <td data-label="Token" class="mono" style="font-size: 13px">{{ t.prefix }}…</td>
+      <td data-label="Access"><span class="badge {{ 'muted' if t.scope == 'read' else 'info' }}">{{ 'Read-only' if t.scope == 'read' else 'Read and write' }}</span>{% if t.role %} <span class="badge muted">{{ t.role|capitalize }}</span>{% endif %}</td>
+      <td data-label="Last used" class="sub nowrap">{{ (t.last_used_at|ago) ~ ' ago' if t.last_used_at else 'Never' }}</td>
+      <td data-label="Expires" class="sub nowrap">{{ t.expires_at.strftime('%d %b %Y') if t.expires_at else 'Never' }}</td>
+      <td data-label=""><form method="post" action="{{ url_for('admin.service_token_revoke', token_id=t.id) if service else url_for('token_revoke', token_id=t.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token() }}">
         <button class="btn small" type="submit">Revoke</button></form></td>
     </tr>{% endfor %}</tbody>
   </table></div>

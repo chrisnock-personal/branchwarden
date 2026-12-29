@@ -563,3 +563,18 @@ td .badge + div, td > div > .badge { margin-top: 4px; }
   .branches-t td:nth-child(5) { grid-column: 2; grid-row: 3; justify-self: end; }
   .branches-t .acts { flex-wrap: wrap; justify-content: flex-end; }
 }
+
+/* Phone cards (below 560 px) for the Deliveries messages and scans, Metrics and
+   API tokens tables: each cell shows its column name, so nothing scrolls sideways.
+   Desktop keeps the table. Based on the approved mock-up (#83). */
+@media (max-width: 560px) {
+  table.phone-cards { min-width: 0 !important; width: 100%; display: block; }
+  table.phone-cards thead { display: none; }
+  table.phone-cards tbody { display: block; }
+  table.phone-cards tbody tr { display: block; padding: 12px 16px; border-top: 1px solid var(--border); }
+  table.phone-cards td { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border: 0; padding: 3px 0; text-align: left !important; min-width: 0; overflow-wrap: anywhere; }
+  table.phone-cards td::before { content: attr(data-label); flex: 0 0 auto; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  table.phone-cards td[data-label=""]::before { content: none; }
+  table.phone-cards td:first-child { display: block; font-weight: 600; }
+  table.phone-cards td:first-child::before { content: none; }
+}
