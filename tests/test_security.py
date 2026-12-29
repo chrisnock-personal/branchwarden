@@ -112,3 +112,18 @@ def test_safe_next():
     assert admin._safe_next("/\tevil.com") == "/"
     assert admin._safe_next("/\nevil.com") == "/"
     assert admin._safe_next("/\x00evil") == "/"
+
+
+def test_form_back_target_stays_on_this_site():
+    import dashboard
+    cases = {
+        "https://evil.com": "/branches",
+        "//evil.com": "/branches",
+        "/\\evil.com": "/branches",
+        "/\nevil.com": "/branches",
+        "": "/branches",
+        "/branches?show=ignored": "/branches?show=ignored",
+    }
+    for back, expected in cases.items():
+        with dashboard.app.test_request_context("/", method="POST", data={"back": back}):
+            assert dashboard._back_or("branches") == expected
