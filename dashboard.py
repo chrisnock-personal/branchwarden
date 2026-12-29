@@ -674,6 +674,14 @@ def branches():
                            digest_target=rules.target_label(str(digest["params"].get("target", "all")), chan_names))
 
 
+def _back_or(fallback: str) -> str:
+    """Where to go after a form post. Only a path on this site is accepted; anything else goes to the fallback page."""
+    back = request.form.get("back") or ""
+    if back.startswith("/") and not back.startswith("//") and "\\" not in back and back.isprintable():
+        return back
+    return url_for(fallback)
+
+
 @app.post("/branches/<int:branch_id>/ignore")
 def ignore_branch(branch_id: int):
     if not can_act():
@@ -683,7 +691,7 @@ def ignore_branch(branch_id: int):
     if r.status == 404:
         abort(404)
     flash(r.message, r.tone)
-    return redirect(request.form.get("back") or url_for("branches"))
+    return redirect(_back_or("branches"))
 
 
 @app.post("/branches/ignored/<int:repo_id>/<path:name>/remove")
@@ -711,7 +719,7 @@ def scan_now():
     with db.get_conn() as conn:
         r = actions.scan(conn, g.user["name"])
     flash(r.message, r.tone)
-    return redirect(request.form.get("back") or url_for("index"))
+    return redirect(_back_or("index"))
 
 
 # ─── GitHub webhooks ────────────────────────────────────────────────────────
