@@ -1,0 +1,55 @@
+name: Release CLI
+
+# On a tag like cli-v1.2.3: build the command line (cli/) and publish it to PyPI as branchwarden-cli.
+# Uses PyPI trusted publishing, so no token is stored. One-time setup on PyPI: a pending publisher for
+# project branchwarden-cli, this repository, workflow release-cli.yml, environment pypi.
+on:
+  push:
+    tags: ["cli-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read # to check CI passed on the tagged commit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: The tag matches the CLI version
+        run: |
+          want="cli-v$(cd cli && python -c 'import branchwarden_cli as c; print(c.__version__)')"
+          [ "$want" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME, but the CLI says $want"; exit 1; }
+      - name: CI passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" \
+                     --json conclusion -q '[.[] | select(.conclusion == "success")] | length')
+          [ "${passed:-0}" -ge 1 ] || { echo "CI has not passed on $GITHUB_SHA"; exit 1; }
+      - run: pip install build twine && python -m build cli --outdir dist && twine check --strict dist/*
+      - name: The built package installs and runs
+        run: |
+          python -m venv /tmp/try && /tmp/try/bin/pip install dist/*.whl && /tmp/try/bin/branchwarden --help
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -49,13 +49,13 @@ branchwarden login --url https://branchwarden.example.com
 | `branchwarden scan` | Start a full scan |
 | `branchwarden tokens list\|create\|revoke` | Your API tokens |
 | `branchwarden admin settings\|rules\|channels\|people\|users\|targets\|scans\|history [list]` | For admins; `admin settings set scanning STALE_DAYS=45`, `admin rules set stalled after=5` |
-| `branchwarden api METHOD /path [--data JSON]` | Any endpoint, raw JSON ([the reference](../docs/api.md)) |
+| `branchwarden api METHOD /path [--data JSON]` | Any endpoint, raw JSON ([the reference](https://github.com/chrisnock-personal/branchwarden/blob/main/docs/api.md)) |
 
 ## Output, for people and machines
 
 - **For people:** tables by default, trimmed to the terminal's width.
 - **`--json`:** the API's JSON, unchanged: stable, and documented in
-  [docs/api.md](../docs/api.md) and `/api/v1/openapi.json`.
+  [docs/api.md](https://github.com/chrisnock-personal/branchwarden/blob/main/docs/api.md) and `/api/v1/openapi.json`.
 - **`--quiet`:** only ids, one per line, for piping.
 - **No prompts** with `--yes`, or when there's no terminal.
 - **Exit codes:**
