@@ -109,3 +109,6 @@ def test_safe_next():
     assert admin._safe_next("/\\evil.com") == "/"
     assert admin._safe_next("https://evil.com") == "/"
     assert admin._safe_next("/pulls?state=ci") == "/pulls?state=ci"
+    assert admin._safe_next("/\tevil.com") == "/"
+    assert admin._safe_next("/\nevil.com") == "/"
+    assert admin._safe_next("/\x00evil") == "/"
